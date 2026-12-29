@@ -11,7 +11,7 @@ The study ran in R 4.5.2 with ecospat 4.1.3, terra 1.8-86 and sf 1.0-23. Package
 | Check | terra |
 | Report | terra, ggplot2, maps, MASS and scales |
 | Model fitting and projection | terra, sf, mgcv, ranger, maxnet, ade4 and ecospat |
-| Source verification | terra, sf, rnaturalearth, rnaturalearthdata, jsonlite and data.table |
+| Source verification | terra, sf, rnaturalearth, rnaturalearthdata, jsonlite, data.table and CoordinateCleaner |
 
 Linux installations from source need a compiler toolchain and the GDAL, PROJ, GEOS and udunits2 development libraries. Use a fresh R session and run all commands at the repository root. Downloaded data go under `cache/`. Repeated commands replace their own generated files under `output/`. The project has no dependency on a saved R workspace.
 
@@ -21,7 +21,11 @@ Linux installations from source need a compiler toolchain and the GDAL, PROJ, GE
 
 The source check retrieves the original GBIF download through its DOI. If the archive is already available, save it as `cache/gbif.zip`. Only the occurrence table is read. The check compares eligible IDs with the archived selection and uses that selection to reconstruct the European sample. The 323 native records are supplied as a geographically defined sample. Their GBIF identifiers are used to verify provider attribution.
 
-Eligible records have valid geographic coordinates, one of three observation bases (human observation, observation or preserved specimen) and reported uncertainty no greater than 5,000 m when available. Duplicate coordinates were grouped at five decimal places, with preference for lower reported uncertainty followed by record ID. The archived coordinate flags document potential artefacts and do not by themselves establish that a record is erroneous. The workflow reports counts by region in `output/coordinate_flag_counts.csv`.
+Eligible records have valid geographic coordinates, one of three observation bases (human observation, observation or preserved specimen) and reported uncertainty no greater than 5,000 m when available. Duplicate coordinates were grouped at five decimal places, with preference for lower reported uncertainty followed by record ID.
+
+CoordinateCleaner flags were retained as diagnostics. They did not determine record exclusion. Among the 12,489 European GBIF representatives, 4,299 had at least one flag. The sea test flagged 4,105 and the tests for capitals, country centroids or institutions flagged 285 distinct records. These categories overlap. In East Asia, 98 of 323 records had a sea flag. A flag alone does not establish that a record is erroneous.
+
+The report writes the counts by region to `output/coordinate_flag_counts.csv`. The source check reruns the tests on the original coordinates of the selected GBIF records, checks that all expected indicators are present and writes a record-level comparison to `output/sources/coordinate_flags.csv`. Differences in package versions or reference maps may affect flags. The comparison preserves the study sample.
 
 The European belt intersects a 1,000 m buffer around medium-scale [Natural Earth](https://www.naturalearthdata.com/) coastlines with European land in EPSG:3035. The geographic window spans 15° W to 45° E and 30° N to 72° N. It includes European Thrace. Country selection accounts for Natural Earth codes for France and Norway. Cells touching the belt qualify if climate data are complete across the seven model predictors in all periods and scenarios.
 

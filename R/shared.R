@@ -11,7 +11,7 @@ dependencies <- function(mode) {
     deps <- c(deps, "sf", "mgcv", "ranger", "maxnet", "ade4", "ecospat")
   }
   if (mode %in% c("sources", "all")) {
-    deps <- c(deps, "sf", "rnaturalearth", "rnaturalearthdata", "jsonlite", "data.table")
+    deps <- c(deps, "sf", "rnaturalearth", "rnaturalearthdata", "jsonlite", "data.table", "CoordinateCleaner")
   }
   unique(deps)
 }
@@ -26,7 +26,9 @@ check_packages <- function(mode) {
 read_data <- function(file) {
   f <- file.path("data", file)
   if (!file.exists(f)) stop("Missing study file: ", f)
-  read.csv(f, check.names = FALSE, na.strings = c("", "NA"), encoding = "UTF-8")
+  types <- if (file %in% c("spatial/screened_ids.csv.gz", "niche/asia_records.csv",
+                            "diagnostics/coordinate_flags.csv.gz")) c(gbif_id = "character") else NA
+  read.csv(f, check.names = FALSE, na.strings = c("", "NA"), encoding = "UTF-8", colClasses = types)
 }
 save_csv <- function(d, path) {
   dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
@@ -93,7 +95,11 @@ validate_study <- function(a) {
   assert_close(as.matrix(subsets[predictors]), as.matrix(pres[match(subsets$cell_id, pres$cell_id),
                  predictors]), 1e-8, "common niche predictors")
   flags <- read_data("diagnostics/coordinate_flags.csv.gz")
-  stopifnot(nrow(flags) == 12812, all(flags$any_flag == (rowSums(flags[3:10]) > 0)))
+  europe <- sub("^GBIF_", "", a$records$id[startsWith(a$records$id, "GBIF_")])
+  stopifnot(nrow(flags) == 12812, !anyDuplicated(flags$gbif_id),
+            setequal(flags$gbif_id[flags$region == "Europe"], europe),
+            setequal(flags$gbif_id[flags$region == "East Asia"], a$native$gbif_id),
+            all(flags$any_flag == (rowSums(flags[3:10]) > 0)))
   save_csv(aggregate(flags[3:11], list(region = flags$region), sum), "output/coordinate_flag_counts.csv")
   message("Validated calibration cells, source totals, spatial folds and scenario inventory.")
 }

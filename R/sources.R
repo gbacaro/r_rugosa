@@ -26,12 +26,44 @@ download_occurrences <- function() {
   keep <- hdr[match(tolower(fields), tolower(hdr))]
   if (anyNA(keep)) stop("Unexpected columns in the archived occurrence table.")
   raw <- data.table::fread(path, sep = "\t", select = keep, colClasses = "character",
-                           data.table = FALSE, na.strings = c("", "NA"))
+                           data.table = FALSE, na.strings = c("", "NA"))[keep]
   names(raw) <- c("gbif_id","longitude","latitude","country_code","basis","uncertainty","dataset","publisher")
   raw$longitude <- as.numeric(raw$longitude)
   raw$latitude <- as.numeric(raw$latitude)
   raw$uncertainty <- as.numeric(raw$uncertainty)
   raw
+}
+# CoordinateCleaner uses TRUE to indicate a pass. The archive uses 1 for a flag.
+flag_columns <- c(invalid = ".val", equal_coordinates = ".equ", zero_coordinates = ".zer",
+                  capital = ".cap", centroid = ".cen", sea = ".sea", gbif_office = ".gbf",
+                  institution = ".inst", any_flag = ".summary")
+extract_flags <- function(checked) {
+  missing <- setdiff(unname(flag_columns), names(checked))
+  if (length(missing)) stop("Missing CoordinateCleaner fields: ", paste(missing, collapse = ", "))
+  flags <- as.data.frame(lapply(flag_columns, function(field) {
+    x <- checked[[field]]
+    if (!is.logical(x) || anyNA(x)) stop("Invalid CoordinateCleaner field: ", field)
+    as.integer(!x)
+  }))
+  stopifnot(all(flags$any_flag == (rowSums(flags[setdiff(names(flags), "any_flag")]) > 0)))
+  flags
+}
+check_coordinates <- function(records) {
+  ref <- read_data("diagnostics/coordinate_flags.csv.gz")
+  idx <- match(ref$gbif_id, records$gbif_id)
+  stopifnot(!anyNA(idx), !anyDuplicated(records$gbif_id))
+  points <- records[idx, c("gbif_id", "longitude", "latitude")]
+  points$species <- "Rosa rugosa"
+  checked <- CoordinateCleaner::clean_coordinates(
+    x = points, lon = "longitude", lat = "latitude", species = "species",
+    tests = c("capitals", "centroids", "equal", "gbif", "institutions", "seas", "zeros"),
+    value = "spatialvalid")
+  stopifnot(identical(checked$gbif_id, ref$gbif_id))
+  flags <- extract_flags(checked)
+  changed <- rowSums(flags != ref[names(flags)]) > 0
+  save_csv(data.frame(ref[c("region", "gbif_id")], flags, differs_from_archive = changed),
+           "output/sources/coordinate_flags.csv")
+  if (any(changed)) warning(sum(changed), " coordinate diagnostics differ from the archive.")
 }
 screen_records <- function(raw) {
   basis <- toupper(gsub("[^A-Za-z]", "", raw$basis))
@@ -131,6 +163,7 @@ audit_sources <- function(a) {
   ix <- match(c(euro, as.character(a$native$gbif_id)), raw$gbif_id)
   stopifnot(!anyNA(ix))
   record <- raw[ix, ]
+  check_coordinates(record)
   group <- c(rep("invaded", length(euro)), rep("native", nrow(a$native)))
   providers <- aggregate(list(cells = rep(1, nrow(record))),
     list(region = group, dataset = record$dataset, publisher = record$publisher), sum)

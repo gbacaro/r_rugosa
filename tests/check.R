@@ -9,6 +9,17 @@ source("R/figures.R")
 dir.create("output", showWarnings = FALSE)
 a <- load_study()
 validate_study(a)
+flags <- read_data("diagnostics/coordinate_flags.csv.gz")
+eu <- flags[flags$region == "Europe", ]
+stopifnot(sum(eu$any_flag) == 4299, sum(eu$sea) == 4105,
+          sum(eu$capital + eu$centroid + eu$institution > 0) == 285,
+          sum(flags$any_flag[flags$region == "East Asia"]) == 98)
+# Test the conversion from pass indicators and reject incomplete diagnostic output.
+checks <- setNames(lapply(flags[names(flag_columns)], function(z) z == 0L), unname(flag_columns))
+stopifnot(identical(extract_flags(checks), flags[names(flag_columns)]))
+checks$.cap <- NULL
+stopifnot(inherits(try(extract_flags(checks), silent = TRUE), "try-error"))
+message("Coordinate flag identities, counts and missing-field checks passed.")
 stopifnot(identical(band_id(c(39, 40, 45, 50, 55, 60, 65)), 1:7))
 stopifnot(auc(c(0, 0, 1, 1), c(.1, .2, .8, .9)) == 1)
 stopifnot(auc(c(0, 1), c(.5, .5)) == .5)

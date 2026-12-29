@@ -40,7 +40,7 @@ Each command uses the same study samples. Install the packages for a command wit
 | `Rscript run.R report` | Runs the checks and draws all figure panels | None |
 | `Rscript run.R fit` | Runs both PCA-env analyses, fits the European and East Asian models, and computes spatial validation, permutation importance and response curves | None |
 | `Rscript run.R project` | Projects the fitted models, estimates climatic extrapolation and compares predictions with the archived maps | Fitted models from `fit` and CHELSA layers |
-| `Rscript run.R sources` | Checks GBIF provenance, rebuilds the coastal belt, assigns records to the fixed grid and verifies the background sample | Archived GBIF download and Natural Earth |
+| `Rscript run.R sources` | Checks GBIF provenance and coordinate diagnostics, rebuilds the coastal belt, assigns records to the fixed grid and verifies the background sample | Archived GBIF download and Natural Earth |
 | `Rscript run.R all` | Runs source checks, model fitting and projection, then builds tables and plots from the new predictions | Same external sources as `sources` and `project` |
 
 The study used R 4.5.2. The full analysis involves 1,999 randomizations per niche test, spatial cross-validation and 20 projections. Allow time for these steps and disk space for the climate cache. [Methods and dependencies](docs/methods.md) describes the input files, seeds and model settings. Neither a GBIF account nor a new occurrence query is needed.
