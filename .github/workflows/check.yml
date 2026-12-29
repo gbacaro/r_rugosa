@@ -1,0 +1,29 @@
+name: Check coastal data and R workflow
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install geospatial and statistical libraries
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends python3-gdal r-base-core r-cran-mass r-cran-ggplot2 r-cran-maps r-cran-sf r-cran-terra
+      - name: Verify the full archive and every map
+        run: /usr/bin/python3 tests/check.py --maps
+      - name: Check R scripts and spatial folds
+        run: Rscript --vanilla tests/check.R
+      - name: Recompute tables and figures
+        run: |
+          Rscript --vanilla run.R report
+          test "$(find output/figures -name '*.png' | wc -l)" -eq 11
+          test "$(find output/tables -name '*.csv' | wc -l)" -eq 15

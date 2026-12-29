@@ -1,0 +1,9 @@
+Metric,Value
+Native presences,323
+Native background cells,10000
+Native CV: available spatial folds (of 5),5
+Native CV ensemble: AUC (mean),0.80300930854565
+Native CV ensemble: TSS (mean),0.27266127339528
+Spearman rank correlation: all European pixels,0.621320298748286
+Spearman rank correlation: within native climatic range,0.249758568553229
+European pixel fraction outside native climatic range (%),45.2763201191528

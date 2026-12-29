@@ -1,0 +1,11 @@
+.Rhistory
+.RData
+.Rproj.user/
+.Renviron
+.DS_Store
+Thumbs.db
+/cache/
+/output/
+*.aux.xml
+*.ovr
+__pycache__/

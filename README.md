@@ -1,70 +1,68 @@
-# Rosa rugosa coastal climate workflow
+# Current and future climatic suitability of *Rosa rugosa* along European coasts
 
-This folder contains a cleaned, execution-ordered version of the pipeline used for the manuscript on the current and future climatic suitability of *Rosa rugosa* along European coasts. The workflow is organized so that the analytical core can be rerun from raw GBIF download to present and future projections, with a separate manuscript-output section for the final tables and figures.
+Giovanni Bacaro, Sara Ribotta, Yasutaka Nakata, Miris Castello, Valentina Olmo, Gaia Foltran and Daniele Da Re
 
-## Execution order
+This repository connects coastal occurrence records, climatic niche comparisons and projections of climatic suitability for *Rosa rugosa*. The European model covers **230,964 coastal cells**. It combines four algorithms and projects suitability under two emissions pathways, two future periods and five global climate models.
 
-Run all scripts from the repository root, in the order shown below.
+[Study data](docs/data.md) · [Analysis methods](docs/methods.md) · [Tables](results/tables) · [Figures](results/figures) · [Maps for GIS](data/projections)
 
-### Core analytical workflow
-1. `00_setup_project.R`  
-   Creates the project directories and writes `project_settings.rds`.
+![Mean change in coastal climatic suitability under two pathways and two periods](results/figures/Figure4.png)
 
-2. `01_download_gbif_occurrences.R`  
-   Downloads the GBIF archive and saves the raw occurrence table and metadata.
+*Figure 4. Mean change in suitability across five climate models relative to 1981–2010. The sign of change varies along European coasts. Climatic suitability alone cannot determine local establishment or persistence.*
 
-3. `02_clean_occurrences.R`  
-   Cleans the raw occurrence table and exports the modelling dataset.
+## Getting started
 
-4. `03_build_geographic_coastal_domain.R`  
-   Builds the 1-km geographic coastal domains for Europe and East Asia.
+Download the [repository as a ZIP](https://github.com/gbacaro/r_rugosa/archive/refs/heads/main.zip) and extract it, or clone it with Git.
 
-5. `04_download_chelsa_climate_coastal.R`  
-   Downloads CHELSA present and future layers, crops them remotely, and masks them to the geographic coastal domains.
+```sh
+git clone https://github.com/gbacaro/r_rugosa.git
+cd r_rugosa
+```
 
-6. `05_define_raster_valid_coastal_occurrences_and_background.R`  
-   Classifies occurrences as native or invaded, snaps records to raster-valid coastal cells, and samples the European coastal background.
+Open the extracted directory in a terminal. To reproduce the summary tables and figures from the supplied data, run these commands from the repository root.
 
-7. `06_run_pca_env_niche_analysis.R`  
-   Runs the native-versus-invaded coastal niche comparison.
+```sh
+Rscript setup.R report
+Rscript run.R report
+```
 
-8. `07_fit_current_sdm_ensemble.R`  
-   Fits the present-day coastal SDM ensemble and exports the current ensemble products.
+The first command installs missing packages from CRAN. The second runs offline. It recomputes 15 tabular summaries and 11 figures in `output/`. The study tables, maps and original figure panels remain unchanged. Figure typography, map outlines and image dimensions may vary across installations. In RStudio, open the repository as a project and run `source("setup.R")` followed by `source("run.R")` in a fresh session.
 
-9. `08_project_future_scenarios.R`  
-   Projects the ensemble to future CHELSA CMIP6 scenarios and exports scenario summaries.
+To inspect the inputs without R, open the CSV tables directly or add [current suitability](data/spatial/current.tif) and any [scenario GeoTIFF](data/projections) to QGIS. Band 1 contains suitability. Band 2 of each future raster contains change from the baseline.
 
-10. `09_calculate_threshold_area_change.R`  
-    Calculates current and future area above the mean cross-validated threshold.
+## Running the analysis
 
-### Manuscript-output workflow
-11. `10_build_paper_outputs_revision1.R`  
-    Rebuilds the paper tables and the main/supplementary figure set in `outputs/paper_revision1`.
+Each command uses the same study samples. Install the packages for a command with the corresponding argument to `setup.R`. Use `Rscript setup.R all` for the complete package set.
 
-12. `11_refresh_figure_2_climatic_space.R`  
-    Rebuilds the final main-text Figure 2.
+| Command | What it does | Additional inputs |
+| --- | --- | --- |
+| `Rscript run.R check` | Checks the grid, sample sizes and numerical summaries | None |
+| `Rscript run.R report` | Runs the checks and draws all figure panels | None |
+| `Rscript run.R fit` | Runs both PCA-env analyses, fits the European and East Asian models, and computes spatial validation, permutation importance and response curves | None |
+| `Rscript run.R project` | Projects the fitted models, estimates climatic extrapolation and compares predictions with the archived maps | Fitted models from `fit` and CHELSA layers |
+| `Rscript run.R sources` | Checks GBIF provenance, rebuilds the coastal belt, assigns records to the fixed grid and verifies the background sample | Archived GBIF download and Natural Earth |
+| `Rscript run.R all` | Runs source checks, model fitting and projection, then builds tables and plots from the new predictions | Same external sources as `sources` and `project` |
 
-13. `12_refresh_main_figures_3_5_final.R`  
-    Rebuilds the final main-text Figures 3–5.
+The study used R 4.5.2. The full analysis involves 1,999 randomizations per niche test, spatial cross-validation and 20 projections. Allow time for these steps and disk space for the climate cache. [Methods and dependencies](docs/methods.md) describes the input files, seeds and model settings. Neither a GBIF account nor a new occurrence query is needed.
 
-## Main requirements
+## Finding a result
 
-The workflow assumes:
-- R with the packages used inside each script (`R_packages.txt` lists the package set referenced across the workflow)
-- internet access for the GBIF and CHELSA download steps
-- command-line GDAL available in `PATH`, especially `gdal_translate`
-- GBIF credentials available as environment variables:
-  - `GBIF_USER`
-  - `GBIF_PWD`
-  - `GBIF_EMAIL`
+| Scientific question | Evidence |
+| --- | --- |
+| Which coastal occurrences and providers contributed? | [Table 1](results/tables/Table1_observations.csv), [Table S8A](results/tables/TableS8A_geography.csv), [Table S9](results/tables/TableS9_providers.csv) and [Data S1](data/Supplementary_Data_S1.csv) |
+| How much climatic niche overlap was observed? | [Niche statistics](results/tables/niche.csv) and [Figure 2](results/figures/Figure2.png) |
+| How does performance change with geographic separation? | [Table 2](results/tables/Table2_validation.csv), [Table S3](results/tables/TableS3_validation_folds.csv) and [Table S7](results/tables/TableS7_buffers.csv) |
+| What changes across pathways, periods and regions? | [Table 3](results/tables/Table3_suitability.csv), [Table S2](results/tables/TableS2AB_projections.csv), [Table S4](results/tables/TableS4_area.csv) and [Table S8B](results/tables/TableS8B_latitude.csv) |
+| How far do projected climates extend beyond the calibration conditions? | [Table S8C](results/tables/TableS8C_climate_support.csv) and [diagnostics by latitude](data/diagnostics/climate_support.csv) |
 
-## Main output folders
+## Checking the archive
 
-After execution, the main outputs are written to:
-- `data_raw/gbif`
-- `data_raw/climate_chelsa`
-- `data_clean`
-- `models`
-- `outputs/tables`
-- `outputs/figures`
-- `outputs/paper_revision1`
+```sh
+python3 tests/check.py
+```
+
+This check uses the Python standard library. With NumPy and GDAL installed, `python3 tests/check.py --maps` also verifies each raster, the latitude summaries and area calculations. The [checksums](SHA256SUMS) cover all data and reference results. The [R tests](tests/check.R) also exercise the spatial fold assignments.
+
+## Citation and source terms
+
+Cite the authors and study title above, the repository URL and the Git commit used in your analysis. Cite the [GBIF download](https://doi.org/10.15468/dl.4sk5c7), [Brussa field observations](https://doi.org/10.3390/d13120645), [CHELSA](https://doi.org/10.16904/envidat.228) and [Natural Earth](https://www.naturalearthdata.com/) when using those sources. The repository retains its [CC0 dedication](LICENSE). Third-party data retain their respective attribution and reuse terms. Provider identifiers and links are included in [Supplementary Data S1](data/Supplementary_Data_S1.csv).

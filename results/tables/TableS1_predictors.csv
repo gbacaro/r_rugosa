@@ -1,0 +1,11 @@
+Variable,Variable_name,PCA_env_primary_7,PCA_env_sensitivity_10,SDM_7
+bio3,Isothermality,Yes,Yes,Yes
+bio8,Mean temperature of wettest quarter,Yes,Yes,Yes
+bio9,Mean temperature of driest quarter,Yes,Yes,Yes
+bio10,Mean temperature of warmest quarter,No,Yes,No
+bio15,Precipitation seasonality,Yes,Yes,Yes
+bio18,Precipitation of warmest quarter,Yes,Yes,Yes
+bio19,Precipitation of coldest quarter,No,Yes,No
+fcf,Frost change frequency,No,Yes,No
+gsl,Growing season length,Yes,Yes,Yes
+gst,Growing season temperature,Yes,Yes,Yes

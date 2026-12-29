@@ -1,0 +1,8 @@
+id,country_code,original_longitude,original_latitude,cell_id,snap_distance_m,snap_type
+BRUSSA_28107,IT,12.94402,45.61961,22088821,0,exact_valid_cell
+BRUSSA_28108,IT,12.9433,45.61943,22088821,0,exact_valid_cell
+BRUSSA_28109,IT,12.93802,45.61815,22088820,0,exact_valid_cell
+BRUSSA_28124,IT,12.9754,45.62645,22081624,0,exact_valid_cell
+BRUSSA_28125,IT,12.93793,45.61809,22088820,0,exact_valid_cell
+BRUSSA_28133,IT,12.96782,45.6234,22088824,0,exact_valid_cell
+BRUSSA_28134,IT,12.97539,45.62645,22081624,0,exact_valid_cell
