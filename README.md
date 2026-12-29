@@ -28,7 +28,7 @@ Rscript run.R report
 
 The first command installs missing packages from CRAN. The second runs offline. It recomputes 15 tabular summaries and 11 figures in `output/`. The study tables, maps and original figure panels remain unchanged. Figure typography, map outlines and image dimensions may vary across installations. In RStudio, open the repository as a project and run `source("setup.R")` followed by `source("run.R")` in a fresh session.
 
-To inspect the inputs without R, open the CSV tables directly or add [current suitability](data/spatial/current.tif) and any [scenario GeoTIFF](data/projections) to QGIS. Band 1 contains suitability. Band 2 of each future raster contains change from the baseline.
+To inspect the inputs without R, open the CSV tables directly or load the [1-km coastal belt](data/spatial/coastal_belt.gpkg), [current suitability](data/spatial/current.tif) and any [scenario GeoTIFF](data/projections) in QGIS. Band 1 contains suitability. Band 2 of each future raster contains change from the baseline.
 
 ## Running the analysis
 
@@ -61,7 +61,9 @@ The study used R 4.5.2. The full analysis involves 1,999 randomizations per nich
 python3 tests/check.py
 ```
 
-This check uses the Python standard library. With NumPy and GDAL installed, `python3 tests/check.py --maps` also verifies each raster, the latitude summaries and area calculations. The [checksums](SHA256SUMS) cover all data and reference results. The [R tests](tests/check.R) also exercise the spatial fold assignments.
+This check uses the Python standard library. With NumPy and GDAL installed, `python3 tests/check.py --maps` also verifies the coastal polygon, each raster, the latitude summaries and area calculations. The [checksums](SHA256SUMS) cover all data and reference results.
+
+With the report packages and `sf` installed, `Rscript tests/check.R` independently checks the PCA axes, spatial fold assignments and GLM performance across all 15 combinations of fold and exclusion distance.
 
 ## Citation and source terms
 

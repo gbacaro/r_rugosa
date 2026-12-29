@@ -29,7 +29,9 @@ The files under `data/niche/` contain the predictor matrices used in the two PCA
 
 The [current map](../data/spatial/current.tif) and [20 future maps](../data/projections) are single-precision GeoTIFFs in EPSG:4326. Cells outside the common coastal grid are NoData. Each map has 7,201 columns and 4,350 rows. The spatial key `cell_id` is the one-based raster index starting at the upper left and increasing across each row. Use the actual raster transform to obtain cell centres.
 
-The target grid intersects a landward 1-km coastal belt. Some cell centres lie offshore. `spatial/cells.csv.gz` gives the area of each complete cell in square kilometres and its approximate fraction within the belt. Multiplication gives the estimated landward area. The sum of full cell areas is 114,245.34 km², the sum of fractional areas is 58,904.96 km² and the vector belt covers approximately 59,070 km².
+The [landward 1-km coastal belt](../data/spatial/coastal_belt.gpkg) is a multipart polygon in EPSG:4326. Its area of 59,069.93 km² was calculated in EPSG:3035. Of the 231,908 grid cells intersecting this polygon, 230,964 have complete climatic coverage. Some cell centres lie offshore.
+
+`spatial/cells.csv.gz` gives the area of each complete cell in square kilometres and its approximate fraction within the belt. Multiplication gives the estimated landward area. The sum of full cell areas is 114,245.34 km² and the sum of fractional areas is 58,904.96 km².
 
 `spatial/transfer.csv.gz` links native-trained suitability and the indicator of conditions outside the native calibration range to the same grid. The [scenario index](../data/scenarios.csv) gives file names and climate models. `ssp126` and `ssp585` denote SSP1-2.6 and SSP5-8.5. Periods are 2041–2070 and 2071–2100.
 

@@ -1,5 +1,6 @@
 * text=auto eol=lf
 *.tif binary
+*.gpkg binary
 *.gz binary
 *.png binary
 *.rds binary

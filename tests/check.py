@@ -108,7 +108,7 @@ def check_support():
 
 
 def check_maps(threshold):
-    from osgeo import gdal
+    from osgeo import gdal, ogr, osr
     import numpy as np
     gdal.UseExceptions()
     ds = gdal.Open(str(DATA / "spatial/current.tif"))
@@ -117,6 +117,24 @@ def check_maps(threshold):
     index = np.flatnonzero(np.isfinite(raster))
     current = raster[index].astype(float)
     require(len(index) == 230964, "Current footprint")
+    vector = ogr.Open(str(DATA / "spatial/coastal_belt.gpkg"))
+    layer = vector.GetLayerByName("coastal_belt")
+    require(layer.GetFeatureCount() == 1, "Coastal belt feature count")
+    feature = layer.GetNextFeature()
+    geom = feature.GetGeometryRef().Clone()
+    require(geom.IsValid() and geom.GetGeometryCount() == 166, "Coastal geometry")
+    metric = osr.SpatialReference()
+    metric.ImportFromEPSG(3035)
+    geom.TransformTo(metric)
+    near(geom.GetArea() / 1e6, 59069.9267, "Vector belt area", .02)
+    layer.ResetReading()
+    mask = gdal.GetDriverByName("MEM").Create("", ds.RasterXSize, ds.RasterYSize, 1, gdal.GDT_Byte)
+    mask.SetProjection(ds.GetProjection())
+    mask.SetGeoTransform(transform)
+    gdal.RasterizeLayer(mask, [1], layer, burn_values=[1], options=["ALL_TOUCHED=TRUE"])
+    touched = mask.ReadAsArray().ravel()
+    require(touched.sum() == 231908 and touched[index].all(), "Coastal belt intersection")
+    print("Vector belt, geographic intersection and climatic footprint verified.")
     near(current.mean(), 0.364247543045317, "European mean")
     cells = np.loadtxt(DATA / "spatial/cells.csv.gz", skiprows=1, delimiter=",")
     require(np.array_equal(cells[:, 0], index + 1), "Cell order")

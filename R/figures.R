@@ -31,19 +31,20 @@ draw_figures <- function(a, d) {
   grid::popViewport()
   dev.off()
   scores <- a$scores
+  scores$region <- factor(scores$region, levels = c("East Asia", "Europe"), labels = c("Native", "Invaded"))
   pca <- a$niche[1, ]
   p <- ggplot(scores, aes(PC1, PC2, colour = region)) + geom_point(alpha = .24, size = .5) +
-    stat_ellipse(linewidth = .8) + scale_colour_manual(values = c("#177d65", "#c73834")) +
+    stat_ellipse(linewidth = .8) + scale_colour_manual(values = c("#1A9641", "#D7191C")) +
     labs(x = sprintf("PC1 (%.1f%%)", pca$PC1_pct), y = sprintf("PC2 (%.1f%%)", pca$PC2_pct),
          colour = NULL) + design
   save_plot(p, "2")
   g <- a$grid
-  points <- function(z, sz = .3) {
-    geom_point(data = z, aes(longitude, latitude, colour = value), size = sz, shape = 16)
+  points <- function(z, sz = 1.05) {
+    geom_point(data = z, aes(longitude, latitude, colour = value), size = sz, shape = 15, alpha = .98)
   }
   xy <- g[c("longitude", "latitude")]
   save_plot(europe() + points(data.frame(xy, value = g$current)) +
-              scale_colour_viridis_c(option = "C", limits = c(0, 1), name = "Climatic suitability"), "3", 9, 7)
+              scale_colour_viridis_c(option = "C", limits = c(0, max(g$current)), name = "Climatic suitability"), "3", 9, 7)
   combined <- function(metric, current = FALSE) {
     z <- lapply(d$maps, function(m) m[[metric]])
     if (current) z <- c(list(Current = as.integer(g$current >= d$threshold)), z)
@@ -54,16 +55,22 @@ draw_figures <- function(a, d) {
   delta <- combined("delta")
   lim <- max(.05, unname(quantile(abs(delta$value), .98)))
   p <- europe() + points(delta) + facet_wrap(~scenario, ncol = 2) +
-    scale_colour_gradient2(low = "#2166ac", mid = "#fcf8de", high = "#c44921",
+    scale_colour_gradient2(low = "#2166AC", mid = "#F1D76A", high = "#D95F0E",
                            limits = c(-lim, lim), oob = scales::squish, name = "Change in suitability")
   save_plot(p, "4", 11, 9)
-  p <- europe() + points(combined("votes")) + facet_wrap(~scenario, ncol = 2) +
-    scale_colour_gradient2(low = "#2166ac", mid = "#f7f7f7", high = "#b6421f",
-                           limits = c(-5, 5), breaks = -5:5, name = "Signed model agreement")
+  votes <- combined("votes")
+  votes$value <- factor(votes$value, levels = -5:5)
+  colours <- c("#2166AC", "#4393C3", "#92C5DE", "#BFD9EA", "#DCEAF4", "#F1D76A",
+               "#FEE0C5", "#FDBB84", "#FC8D59", "#E66101", "#B35806")
+  p <- europe() + points(votes) + facet_wrap(~scenario, ncol = 2) +
+    scale_colour_manual(values = colours, drop = FALSE, name = "Signed model agreement",
+                        guide = guide_legend(nrow = 1, override.aes = list(size = 4)))
   save_plot(p, "5", 11, 9)
   save_plot(europe() + dots(g, "#3994cc") + dots(pres, "#c44019") +
               labs(caption = "Coastal climate cells in blue and presence cells in red"), "S1", 9, 7)
   v <- d$tables$TableS3_validation_folds
+  v$algorithm <- factor(v$algorithm, levels = c("GAM", "GLM", "MAXNET", "RF", "ENSEMBLE"),
+                        labels = c("GAM", "GLM", "Maxnet", "Random forest", "Ensemble"))
   p <- ggplot(v, aes(algorithm, auc)) + geom_boxplot(fill = "#e6e8e8", outlier.shape = NA) +
     geom_point(position = position_jitter(width = .05, height = 0, seed = 11)) +
     labs(x = NULL, y = "Held-out AUC") + design

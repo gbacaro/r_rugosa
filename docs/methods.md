@@ -55,7 +55,7 @@ unlist(lapply(seq_len(nrow(scenarios)), function(i) {
 }))
 ```
 
-The projection stage verifies current predictor values against calibration and background samples. It writes one current map, 20 two-band projection maps, climatic support diagnostics, inter-algorithm uncertainty and a comparison with the archived outputs. When the source step has built the belt, the projection step also checks climatic completeness for the reconstructed coastal footprint.
+The projection stage verifies current predictor values against calibration and background samples. It writes one current map, 20 two-band projection maps, climatic support diagnostics, inter-algorithm uncertainty and a comparison with the archived outputs. It checks climatic completeness for the reconstructed coastal belt when available and uses the supplied GeoPackage otherwise.
 
 ## Reading the summaries
 

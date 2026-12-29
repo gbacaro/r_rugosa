@@ -98,17 +98,17 @@ project_models <- function(a) {
   g <- a$grid
   cell <- g$cell_id
   belt_path <- "output/sources/coastal_belt.gpkg"
-  # If geometry has been reconstructed, also check cells outside the retained footprint.
-  if (file.exists(belt_path)) {
-    belt <- terra::vect(belt_path)
-    coverage <- terra::rasterize(belt, a$ref, field = 1, background = NA, touches = TRUE)
-    all_cells <- which(is.finite(terra::values(coverage, mat = FALSE)))
-    share <- terra::rasterize(belt, a$ref, field = 1, cover = TRUE, background = 0)
-    fraction <- terra::values(share, mat = FALSE)[cell]
-    save_csv(data.frame(cell_id = cell, land_fraction = fraction), "output/projections/land_fraction.csv")
-    if (!all(cell %in% all_cells)) warning("Coastline intersection differs from the archived footprint.")
-    cell <- sort(union(cell, all_cells))
+  if (!file.exists(belt_path)) belt_path <- "data/spatial/coastal_belt.gpkg"
+  belt <- terra::vect(belt_path)
+  coverage <- terra::rasterize(belt, a$ref, field = 1, background = NA, touches = TRUE)
+  all_cells <- which(is.finite(terra::values(coverage, mat = FALSE)))
+  share <- terra::rasterize(belt, a$ref, field = 1, cover = TRUE, background = 0)
+  fraction <- terra::values(share, mat = FALSE)[cell]
+  save_csv(data.frame(cell_id = cell, land_fraction = fraction), "output/projections/land_fraction.csv")
+  if (length(all_cells) != 231908 || !all(cell %in% all_cells)) {
+    warning("Coastline intersection differs from the archived footprint.")
   }
+  cell <- sort(union(cell, all_cells))
   xy <- terra::xyFromCell(a$ref, cell)
   keep <- match(g$cell_id, cell)
   current <- extract_climate(xy, variables)
